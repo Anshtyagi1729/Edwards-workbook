@@ -40,17 +40,20 @@ The escalation layer. Read when a finding lands low, when replay fails on signed
 
 Chained final impact gets scored as the CHAIN's impact (the multiplier), with each component cross-referenced. Park half-chains — never submit "could chain".
 
+**Depth route:** the 15 proven chain patterns (A–O) with payout ranges, the connector-gadget table, the CVSS chain multipliers, and the chain red-flags list live in the **`bug-chaining`** skill — invoke it under the clamp whenever a finding lands LOW (interop.md). Edwards keeps the 10-question filter and the 30-minute clock; the sibling owns the pattern library.
+
 ---
 
 ## B. SIGNED / ANTI-BOT-PROTECTED REQUESTS
 
-When replay of a captured request fails because it carries a client-computed field (`sign=`, `hmac=`, `token=`, `nonce=`, `X-Sensor`), do NOT reach for the deobfuscator first. **Packet-first:**
+**Depth route:** this whole workflow is owned by the **`client-reverse`** skill (locate → recover → runtime → validation → replay spine, writer/builder/entry/source model, input-isolation table, anti-bot token strategy). Invoke it under the clamp when step 1–3 below fail. Edwards keeps the packet-first gate because it is also a *compliance* gate — most "signed" requests never need reversing:
 
 1. **Prove replay fails** — resend the exact captured request (via `editRequest`, zero modification). If it 200s, there's no protection: keep replaying, never reverse.
 2. **Check time-window fields** — many "signatures" are timestamp+nonce schemes where replay works for minutes. Re-capture fresh and replay fast.
 3. **Check per-session vs per-request schemes** — if the token comes from an earlier API call (visible in your captures), replay THAT call first via `editRequest` to mint a fresh token, then use it.
-4. Only if 1–3 fail: locate the signer in the JS (trace backward from the field name in the bundle slices), isolate which inputs are user-mutable vs constants, and reproduce the signature in a local script — then replay through Caido with your computed field. This stays compliant: you're reproducing the app's own client behavior, not attacking the server.
-5. If the scheme is heavyweight (JSVMP/wasm), park it — burn is real, payout is rare.
+4. Only if 1–3 fail: invoke `client-reverse` (Stage 1–5) to recover just enough of the signer. This stays compliant: you're reproducing the app's own client behavior, not attacking the server.
+5. **Anti-bot tokens (Akamai/DataDome/PerimeterX):** the compliant path is token **reuse** — one fresh valid token from the user's own browser capture, replayed inside its validity window, is enough to prove the endpoint behind it. Never mass-generate sensor tokens; if full SDK reversal is the only route, park it (burn is real, payout is rare).
+6. The deliverable is never "I reversed your signer" (N/A) — it's the IDOR/auth/logic bug on the endpoint the signature guarded. Hunt it with the two-own-accounts pattern.
 
 ---
 
@@ -62,6 +65,8 @@ When replay of a captured request fails because it carries a client-computed fie
 4. **Keyword filters:** `newline injection` (`inte\nrospection`) and fragment tricks bypass naive blocks — one probe each, then respect the result.
 5. **Never:** depth bombs / batching abuse — DoS-adjacent, excluded almost everywhere, and rate caps forbid them anyway.
 
+**Depth route:** introspection-bypass techniques, field-suggestion enumeration (clairvoyance), injection-via-args, and field-level IDOR patterns live in the **`graphql-audit`** skill — invoke under the clamp. Edwards keeps the kills: batching/depth abuse is NEVER run, and introspection dumps are one request.
+
 ---
 
 ## D. CI/CD (when repos/pipelines are in scope)
@@ -72,6 +77,8 @@ Some programs include public repos or infrastructure. If so:
 3. Secrets in workflow env visible to forked PRs.
 4. Self-hosted runners = code execution on their infra; treat as critical.
 5. Only test with a fork/PR on repos the program explicitly covers — CI/CD injection probes create artifacts; log them in the disclosure ledger and clean up branches.
+
+**Depth route:** workflow-injection grep patterns, `pull_request_target` misuse, secret-exfil PoCs, self-hosted-runner poisoning, and dependency-confusion chains live in the **`cicd-security`** skill — invoke under the clamp (artifacts → ledger + cleanup, always).
 
 ---
 
@@ -85,6 +92,8 @@ Some programs include public repos or infrastructure. If so:
 4. Azure: managed identity endpoint → one enumeration.
 5. Storage: prove the bucket/object is readable/writable with one file (labeled, disclosed) — never exfil contents.
 6. Report line: identity → permissions → the one demonstrated action → blast radius as counts, not dumps.
+
+**Depth route:** IAM enumeration/escalation ladders, IMDS token dance, GCP impersonation, Azure managed identity, and storage proof patterns live in the **`cloud-pentest`** skill — invoke under the clamp (PROVE not PILLAGE is Edwards' rule and it outranks everything in that skill).
 
 ---
 
@@ -113,4 +122,19 @@ For programs whose RoE permit scanners/automation (the "Automated tooling" line 
 - Passive sources cost nothing: `crt.sh`, Chaos API, `subfinder` passive — run freely, resolve with `dig`, feed the war board.
 - Active tools (nuclei, katana, ffuf) only at the program cap (`-rate 1`-ish), only against in-scope hosts, and through the Caido proxy where possible so the traffic is captured with everything else (`HTTP_PROXY=https://127.0.0.1:8080`-style routing or tool-native proxy flags).
 - Tool output is a lead source, never a finding — every nuclei hit gets a manual replay probe through the rig before it touches the board as anything but "new lead".
-- Programs that say "please do not use automatic scanners" get ZERO tool traffic regardless of convenience — the constitution wins.
+- Programs that say "please do not use automatic scanners" get ZERO tool traffic regardless of convenience — the constitution wins. Scanner hits route through `argus`-style suites (CORS/CRLF/NoSQL/JWT/OOB) only when `AUTOMATED_TOOLING` permits; every hit is a LEAD re-verified by hand through the rig before it touches the board as anything but "new lead".
+
+---
+
+## H. ADJACENT SURFACES — AI, agents, mobile (delegated, clamped)
+
+Modern programs expose surfaces outside classic web. Edwards routes them to the owning sibling skill under the clamp:
+
+| Surface | Signal | Delegate to | Edwards clamp |
+|---|---|---|---|
+| LLM chat / assistant / RAG feature | `/api/chat`, copilot, document-Q&A, summarize buttons | `llm-redteam` | probes at cap, own session; prompt-injection findings count as impact only when they reach data/actions — the one-record rule applies to anything the model can read |
+| Deployed agent product with tool access | bookings/email/payments/file agents | `agentic-app-audit` | tool-hijack/confused-deputy tests use YOUR OWN sessions; destructive-action tests never fire on real resources |
+| MCP server in scope | MCP endpoints, tool listings, agent configs | `mcp-server-audit` | source audits are local reads; live probing at cap; findings need the standard gates |
+| Mobile app (APK/IPA) in scope | program lists a mobile asset | `mobile-pentest` | runtime-first: drive the app through the Caido proxy so traffic joins the capture; static decompile only when traffic is pinned/encrypted; every recovered endpoint re-scoped before any request |
+
+All four inherit the full constitution: scope, rate, ledger, one-record proofs. An AI-surface finding is written up like any other — through VALIDATE gates, platform-native, ledger attached.

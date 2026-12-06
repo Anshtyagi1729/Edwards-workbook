@@ -22,12 +22,21 @@ How to hunt when the browser is human and the requests are agent-crafted. This i
 - `listRequests` with `scopeId` + HTTPQL to slice by host/path/method/body-content.
 - `getRequest` with `include` for headers/bodies; auth headers stay redacted — GOOD, you don't need them.
 - Big pages: slice with `bodyOffset`; parse the double-JSON output; grep locally.
+- **Shared budget:** the user's browser and your replays hit the same rate cap. When the user is actively browsing, halve your send rate and check `audit.jsonl`'s sliding window before each send (cookbook §Rate-cap accounting).
+
+### Replay verification (do this once per surface, before trusting tamper rules)
+`testTamperRule` proves the rule transforms a raw string — NOT that Replay API sends get rewritten, and captured history shows the client-side (pre-rewrite) request. So on the first replay of every surface:
+
+1. Replay a request to an endpoint that echoes headers or produces an observable header-dependent behavior (an echo/debug endpoint, or your own OOB host).
+2. Inspect the *response side* for proof the required header arrived (e.g. the OOB callback logs it, or the echo shows it).
+3. If tamper rules don't fire on replay sends, stop relying on them for agent traffic — bake the header into every `editRequest` via `setHeaders` (belt-and-braces anyway) and note the finding in the session.conf.
+4. Record the result once per surface in `session.conf` (`TAMPER_ON_REPLAY=yes/no`) so later sessions don't re-derive it.
 
 ## HUNT phase — replay discipline
 
 All crafted requests via `editRequest` on a fresh capture (auth preserved internally) or `sendRequest` with raw HTTP. One probe → one assessment → ledger update. Spacing ≥ the program cap.
 
-### 1. Authz / IDOR / BOLA (the money class on account-based programs)
+### 1. Authz / IDOR / BOLA (the highest-yield class on account-based programs)
 
 Ordered by hit-rate on real programs:
 
@@ -59,6 +68,7 @@ Ordered by hit-rate on real programs:
 - **Reflection encoding check first:** one probe containing `"` `<` `>` `&` + a unique marker. Read ALL reflection contexts from the response slice (value="", href, JSON settings, attribute entities). Everything entity/URL/JSON-encoded = kill, move on.
 - **DOM sink audits:** slice-read the custom JS bundles, regex the sinks (`innerHTML=`, `document.write`, `.html(`, `insertAdjacentHTML`, `eval`, `new Function`, `javascript:`, postMessage listeners), then trace each sink's source. Library-internal sinks (countUp, MSAL, intl-tel-input, core widgets) are kills. Developer frameworks with built-in escaping (e.g. platform i18n functions escaping `@`-placeholder args) count as SAFE sinks — verify the placeholder form in the framework docs before declaring.
 - `unsafe-inline` CSP is impact-amplifier for any injection found, not a finding itself.
+- **JS doctrine (full mandate, delegates to `jsmax` under the clamp):** the custom bundle read is never grep-only. Beautify, read every custom file end-to-end, pull source maps (a `.map` that 200s is full original source), enumerate the webpack runtime's chunk-id map for LAZY chunks no crawler triggered, and diff wayback-era bundles against live ones — endpoints "removed" from current JS are often still live server-side. Vendor bundles get read too: they leak endpoints, keys, and internal hostnames. `jsmax` owns the fetch-batch-read workflow; Edwards owns confirming any hit with ONE compliant request.
 
 ### 4. Second-tier services
 
@@ -76,4 +86,4 @@ Fingerprint (title, meta build-version, Server header) → check public advisori
 
 - A kill is recorded with: surface, method, verdict, request ids, one-line evidence. Kills prevent re-testing next session — they're the session's most valuable output when no findings land.
 - 20-minute rotation per surface; parked vs killed is an explicit decision.
-- The lead board is updated at every state change.
+- The war board (`coverage.jsonl` — references/coverage-ledger.md) is updated at every state change; delegated sibling work lands there too.

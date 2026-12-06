@@ -41,7 +41,7 @@ Read it line by line and write it into the file verbatim-ish. Common entries and
 ```bash
 # <PLATFORM> <PROGRAM> - session config (created <date>)
 PROGRAM="<platform>: <program name>"
-PLATFORM="intigriti|hackerone"
+PLATFORM="intigriti|hackerone|bugcrowd"
 INTIGRITI_USERNAME="<platform username>"
 ALIAS="<platform alias>"          # e.g. username@intigriti.me (+suffixes work)
 RATE_LIMIT_RPS=<n>                 # from RoE; default 1
@@ -50,6 +50,9 @@ REQUIRED_HEADER_VALUE="<value>"
 REQUIRED_UA="<format>"            # or NONE
 AUTOMATED_TOOLING="<policy>"
 EMBARGO="<per-severity embargo days or NONE>"
+PROJECT_ID="<caido project id>"    # one project per program — histories never mix
+SCOPE_ID="<caido scope id>"        # discovered via createScope/listScopes — never assumed
+TAMPER_ON_REPLAY="<yes|no|unverified>"   # set once per surface by capture-hunt.md verification
 
 IN_SCOPE=( ... )                  # verbatim asset list + tiers
 OUT_OF_SCOPE=( ... )              # verbatim exclusions worth remembering
@@ -64,6 +67,8 @@ LEADS=( ... )                     # new/open/parked/killed + evidence
 KILLS=( ... )                     # surface, method, verdict, request ids
 ```
 
+Machine-checkable state lives beside it: `coverage.jsonl` (one row per surface) and `audit.jsonl` (one line per outbound request — the rate-cap counter and scope evidence). See `references/coverage-ledger.md`.
+
 ## The compliance self-audit (run at every mode switch)
 
 Before starting any new phase, confirm:
@@ -75,6 +80,15 @@ Before starting any new phase, confirm:
 6. Ledger current?
 
 If any answer is "no" or "unsure" — stop and fix before proceeding. When genuinely ambiguous (e.g. "is this subdomain covered by the wildcard?"), default to NOT touching it and ask the user to confirm against the program page.
+
+## Out-of-scope observation protocol
+
+What to do when you PASSIVELY observe something about an out-of-scope asset (a leak in a capture, a dangling CNAME in CT data, a secret in a bundle referencing an out-of-scope host):
+
+1. **Do not probe it.** Not even one request. Passive observation is legal; touching the asset is not.
+2. Log it in `session.conf` under `LEADS` marked `OBSERVED-OOS` with the evidence (request id, screenshot path) — it may become relevant if the program later expands scope.
+3. If the leak endangers the program's own users (live credentials, exposed PII), surface it to the user immediately — many programs want out-of-scope-but-embarrassing issues reported informally. That decision is the user's, not the agent's.
+4. Never let a sibling skill's sweep touch the asset either — the clamp applies before any delegation.
 
 ## Registration flows (the compliant way)
 

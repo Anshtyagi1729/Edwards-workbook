@@ -41,6 +41,21 @@ Same skeleton (Summary / Affected asset / Steps / Impact / Severity / Disclosure
 - Supporting materials section: request/response pairs, screenshots with the alias account visible.
 - If the finding is medium+, state the attack prerequisites honestly (authenticated? requires victim action?) — H1 triagers downgrade "silent prerequisites".
 
+## Bugcrowd template
+
+Same skeleton, plus the VRT and severity-request mechanics:
+
+1. **VRT category** — pick the highest-severity node that still accurately describes the bug. Search order: primary class (`IDOR`, `XSS`, `auth bypass`) → data category (`PII`, `disclosure of secrets`) → control bypassed (`broken access control`) → endpoint type (`no rate limiting on form > login`) → generic parent (`Server Security Misconfiguration > Other`). No good node exists → closest `Other` + a one-line "VRT mapping note" leading the body.
+2. **Severity request paragraph — FIRST in the body** when the VRT default underrates proven impact:
+   ```markdown
+   ## Severity request — please review carefully before applying VRT default
+   The closest VRT category is "<node>", which defaults to P[N]. I am requesting evaluation
+   at P[M] (standalone | in chain with submission <UUID>) because: 1. <impact axis>…
+   ```
+   Never over-claim P1; reserve it for ATO-without-interaction / RCE / mass-PII / fund theft.
+3. **OOS-clause pre-emption** — if a clause *might* be cited against you, include an "In-scope justification" section that quotes it and shows why it doesn't apply (e.g. the rate-limit exclusion covers *non-authentication* endpoints; yours is an auth primitive).
+4. **Chained findings** — file the primitives first (each at standalone severity), then the chain consumer with real submission UUIDs, then edit each primitive to backfill the consumer's UUID. Cross-reference, never merge bounties.
+
 ## Title formula
 
 `[Bug class] in [endpoint/feature] allows [role] to [impact]`
@@ -56,6 +71,21 @@ Bad: "Security issue on your website"
 ## Persistence rule
 
 Rejected or downgraded? Read the triager's reason, respond ONCE with either a corrected PoC or a polite, evidence-based rebuttal — never a re-submission of the same thing. If the program's platform has a severity-appeal convention, use it; otherwise accept and log. Angry re-submits get researchers banned.
+
+## Submission order (multi-finding sessions)
+
+1. Chain primitives before their consumer (UUIDs don't exist until filed).
+2. Best-evidenced standalone findings next — a clean P3 establishes credibility before anything OOS-adjacent.
+3. Risky findings last; by then your track record on the engagement is doing work for them.
+4. Never batch-file everything within minutes (reads as spam); keep a running `submissions.txt` (UUID · severity · one-liner) — triager conversations reference it.
+
+## Researcher hygiene & teardown (before PARK, every session)
+
+- **Account-state restoration:** after any state-change PoC (password/email/phone change, device removal), restore the account immediately and document the restoration — or document honestly why it's impossible (a sent email can't be unsent).
+- **Credential rotation:** after submitting any report whose evidence shows a session cookie or password, rotate the session (re-login) and the test-account password. Anything visible in screenshots is dead by the time a triager reads it.
+- **Artifact cleanup:** where the program asks, delete uploaded test files and close the flows you opened; note every deletion in the ledger ("disclosed and cleaned"). Undeclared artifacts are constitution rule 6 violations.
+- **Locked account:** never create a second account to bypass a lock — contact the program with your platform username and the report ID and wait.
+- **The ledger rides along:** the DISCLOSURE_LEDGER block from session.conf is repeated in every report's disclosure section. This is what separates a researcher from an attacker.
 
 ## Platform-specific tactics worth knowing
 

@@ -1,45 +1,47 @@
 # Edward's Workbook
 
-**Compliant, proxy-driven bug bounty hunting on Intigriti & HackerOne — through Caido, with an AI agent that refuses to break the rules.**
+Compliant, proxy-driven bug bounty hunting on Intigriti, HackerOne, and Bugcrowd, run through Caido with an AI agent.
 
-An [OpenCode](https://opencode.ai) skill that turns an AI coding agent into a bug bounty hunting partner that works the way platforms *want* researchers to work: every request through the proxy, scope locked down, rate limits respected, required headers auto-injected, and a full disclosure ledger of every account, artifact, and action — written before anyone asks.
+An [OpenCode](https://opencode.ai) skill. The agent hunts the way platforms expect researchers to hunt: every request through the proxy, scope locked down and enforced, rate limits respected, required headers injected automatically, and a disclosure ledger of every account, artifact, and action kept from the first minute.
 
-> The core idea: the agent can be aggressive in *depth*, never in *compliance*. The aggression dial buys more hypotheses per surface — it can never buy back a forbidden technique.
-
----
+> The operating rule: the agent can be aggressive in depth, never in compliance. The aggression dial buys more hypotheses per surface. It cannot buy back a forbidden technique.
 
 ## What it does
 
-Paste a bug bounty program page (Intigriti or HackerOne) and the skill:
+Paste a bug bounty program page and the skill:
 
-1. **Triages it** — scores the program's expected value (attack surface, acceptance rate, payout structure) before you burn hours on a structurally hopeless target
-2. **Builds a compliant rig** — installs `caido-cli` + `caido-mcp-server`, OAuths to your local Caido, locks the scope to exactly the in-scope assets (denylist for out-of-scope hosts), and encodes the program's required headers/UA as Caido Match & Replace rules so *all* traffic — your browser's and the agent's replays — carries them automatically
-3. **Hunts with you** — you drive the browser (CAPTCHAs, registrations, payment-step abandonment flows are yours); the agent maps the captured traffic, builds the endpoint/ID atlas, and runs replay-based probes at the program's rate cap
-4. **Validates before reporting** — the 7-Question Gate, 4 pre-submission gates, PII gates, and a never-submit list kill weak findings before a triager ever sees them
-5. **Writes the report** — platform-native (Intigriti/H1), impact-first, with the full disclosure ledger attached
-6. **Parks and resumes** — kill ledger with evidence, parked leads with revival conditions, so the next session starts at the open leads, not at zero
+1. **Triages the program.** Scores expected value (attack surface, acceptance rate, payout structure) before hours are spent on a weak target.
+2. **Builds the rig.** Installs `caido-cli` and `caido-mcp-server`, authenticates via OAuth, isolates a Caido project per program, creates the scope from the program's asset list (discovered via `createScope`, never assumed), and arms `--enforce-scope` so outbound replay traffic is refused outside the allowlist. Required headers and user-agents become Match & Replace rules, and a replay verification step confirms agent traffic actually carries them.
+3. **Delegates depth, enforces compliance.** Edwards is the kernel. Installed sibling skills (`web2-recon`, `jsmax`, `web2-vuln-classes`, `bug-chaining`, `client-reverse`, `graphql-audit`, `cicd-security`, `cloud-pentest`, `pii-hunter`, `llm-redteam`, `mobile-pentest`) execute deep work under a clamp: scope, rate cap, one-record proofs, no denial-of-service, everything logged.
+4. **Hunts alongside the user.** The user drives the browser (CAPTCHAs, registrations, payment-step flows); the agent maps captured traffic, builds the endpoint and ID atlas, and runs replay-based probes at the program's rate cap.
+5. **Validates before reporting.** The 7-Question Gate plus the identity gate (Q8), four pre-submission gates, PII gates, common N/A kill signals, and a never-submit list stop weak findings before a triager sees them.
+6. **Writes the report.** Platform-native for Intigriti, HackerOne, and Bugcrowd. Impact first, disclosure ledger attached. Bugcrowd submissions get VRT category selection, severity-request paragraphs, and out-of-scope-clause justifications.
+7. **Parks and resumes.** A machine-checkable coverage ledger (`coverage.jsonl` and `audit.jsonl` with jq phase gates), a kill ledger with evidence, parked leads with revival conditions, and teardown hygiene, so the next session starts at the open leads.
 
-## The modes
+## Modes
 
 `triage` · `setup` · `recon` · `capture` · `hunt` · `validate` · `report` · `park` / `resume`
 
 ## The aggression dial
 
-| 🌙 Stealth | ⚖️ Standard (default) | 🔥 Aggressive |
-|---|---|---|
-| top 2 surfaces, 1–2 probes each | top 5, full class recipe | exhaustive hypothesis trees |
-| 10-min rotation | 20-min rotation | 30-min rotation |
+| Setting | Surfaces | Probes | Rotation |
+|---|---|---|---|
+| Stealth | top 2 | 1–2 per surface, highest value only | 10 min |
+| Standard (default) | top 5 | full recipe per class | 20 min |
+| Aggressive | exhaustive within scope | full hypothesis tree | 30 min |
 
-Every setting runs at the same compliance level — rate caps, scope, benign payloads, one-record proofs. The dial changes breadth, never permission.
+Every setting runs at the same compliance level: rate caps, scope, benign payloads, one-record proofs. The dial changes breadth, never permission. A "full coverage" mode opts into zero-skip coverage; it pins breadth to aggressive and changes nothing about permission.
 
 ## What's inside
 
-- **The Compliance Constitution** — 10 rules that override everything, including the user's urgency
-- **Per-class hunt recipes** — IDOR/BOLA, XSS (reflected + DOM), business logic, SSRF/OOB, uploads, GraphQL, JWT, cache poisoning, MFA, CSRF... each with signal → probe → verdict logic
-- **Bug chaining doctrine** — the 10-question chain filter, proven chain shapes, escalation ladders
-- **The two-own-accounts IDOR method** — clean cross-account PoCs that involve zero strangers' data
-- **Battle-tested Caido cookbook** — every verified `caido-cli` snippet plus the gotchas (32KB exec cap, double-JSON output, tamper-rule semantics, token staleness...)
-- **Reporting templates** — Intigriti & HackerOne formats, severity honesty rules, disclosure ledger
+- The Compliance Constitution: ten rules that override everything, including user urgency
+- The Interop layer: the delegation map, the clamp preamble, four pre-resolved conflicts, and the never-delegate list
+- Per-class hunt recipes: IDOR/BOLA, XSS (reflected and DOM), business logic, SSRF/OOB, uploads, GraphQL, OAuth/JWT/ATO, SQLi/NoSQLi, SSTI, XXE, request smuggling, CORS, race conditions, host-header injection, 403 bypass, WebSocket, cache poisoning, MFA, CSRF. Each has signal, probe, verdict logic, and a depth pointer to the owning sibling skill
+- The machine-checkable war board: `coverage.jsonl` plus `audit.jsonl`, jq completion queries, per-mode phase gates
+- Bug chaining doctrine: the 10-question chain filter, chain shapes, escalation ladders
+- The two-own-accounts IDOR method: cross-account proofs that involve no strangers' data
+- The Caido cookbook: verified `caido-cli` snippets and the gotchas (enforce-scope semantics, 32KB exec cap, double-JSON output, tamper-rule semantics, race and WebSocket tools, token staleness)
+- Reporting templates: Intigriti, HackerOne, and Bugcrowd formats, severity honesty rules, disclosure ledger, teardown hygiene
 
 See `SKILL.md` and the `references/` directory for the full doctrine.
 
@@ -49,34 +51,44 @@ See `SKILL.md` and the `references/` directory for the full doctrine.
 - [Caido](https://caido.io) desktop app (0.57+; OOB features need 0.60+)
 - [caido-mcp-server](https://github.com/c0tton-fluff/caido-mcp-server) (installed automatically by the skill via Go)
 - Go 1.25+ toolchain
-- An Intigriti / HackerOne account (for the researcher alias)
+- An Intigriti, HackerOne, or Bugcrowd account (for the researcher alias)
 
 A compliant curl fallback exists for programs where Caido isn't available.
 
 ## Install
 
+The skill lives in one place; every agent reads the same files. Clone once, then point each tool at it (symlinks keep all agents in sync with one source):
+
 ```bash
-git clone https://github.com/<you>/edwards-workbook ~/.config/opencode/skills/edwards-workbook
+git clone https://github.com/Anshtyagi1729/edwards-workbook ~/.config/opencode/skills/edwards-workbook
 ```
 
-(Windows: clone into `%USERPROFILE%\.config\opencode\skills\edwards-workbook`; project-level alternative: `.opencode/skills/` inside a repo.)
+| Agent | Setup |
+|---|---|
+| OpenCode | Already covered by the clone path above (`~/.config/opencode/skills/`) |
+| Claude Code | `ln -s ~/.config/opencode/skills/edwards-workbook ~/.claude/skills/edwards-workbook` |
+| Codex CLI | `ln -s ~/.config/opencode/skills/edwards-workbook ~/.codex/skills/edwards-workbook` |
+| Gemini CLI | Append a pointer to `~/.gemini/GEMINI.md` that says: "when hunting a bug bounty target, read and follow `~/.config/opencode/skills/edwards-workbook/SKILL.md`" |
+| Any agent without skills | Point it at `SKILL.md` in its global instructions file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, ...) with a one-line trigger note |
 
-Verify it loaded: ask your agent *"what skills do you have?"* — `edwards-workbook` should be listed.
+Project-level alternative for any of the above: `.opencode/skills/`, `.claude/skills/`, or `.codex/skills/` inside a repo, with the skill directory copied in.
+
+Verify it loaded: ask your agent "what skills do you have?" — `edwards-workbook` should be listed (Gemini: ask it to hunt a program and check it consults the file).
 
 ## Usage
 
 Paste a program page and say one of:
 
-- *"Is this program worth hunting?"* → TRIAGE
-- *"Set up caido for this program"* → SETUP
-- *"I'll browse, you watch the traffic"* → CAPTURE
-- *"Hunt for IDOR on this API"* → HUNT
-- *"Go aggressive"* / *"Be stealth"* → aggression dial
-- *"Wrap the session"* → PARK
+- "Is this program worth hunting?" → TRIAGE
+- "Set up caido for this program" → SETUP
+- "I'll browse, you watch the traffic" → CAPTURE
+- "Hunt for IDOR on this API" → HUNT
+- "Go aggressive" / "Be stealth" → aggression dial
+- "Wrap the session" → PARK
 
-## Credit & disclaimer
+## Credit and disclaimer
 
-Built for authorized bug bounty hunting **only** — in-scope, rules-of-engagement-compliant, safe-harbour programs. The skill's constitution enforces this; users are still responsible for reading each program's rules themselves. The name nods to a certain whistleblower's discipline: log everything, disclose everything, before anyone asks.
+Built for authorized bug bounty hunting only: in-scope, rules-of-engagement-compliant, safe-harbour programs. The skill's constitution enforces this; users remain responsible for reading each program's rules themselves. The name nods to a certain whistleblower's discipline: log everything, disclose everything, before anyone asks.
 
 ## License
 
