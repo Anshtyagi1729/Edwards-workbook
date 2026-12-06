@@ -2,7 +2,7 @@
 
 Compliant, proxy-driven bug bounty hunting on Intigriti, HackerOne, and Bugcrowd, run through Caido with an AI agent.
 
-An [OpenCode](https://opencode.ai) skill. The agent hunts the way platforms expect researchers to hunt: every request through the proxy, scope locked down and enforced, rate limits respected, required headers injected automatically, and a disclosure ledger of every account, artifact, and action kept from the first minute.
+A [bug bounty skill](https://github.com/Anshtyagi1729/edwards-workbook) (agent-skills format) for AI coding agents. The agent hunts the way platforms expect researchers to hunt: every request through the proxy, scope locked down and enforced, rate limits respected, required headers injected automatically, and a disclosure ledger of every account, artifact, and action kept from the first minute.
 
 > The operating rule: the agent can be aggressive in depth, never in compliance. The aggression dial buys more hypotheses per surface. It cannot buy back a forbidden technique.
 
@@ -47,7 +47,7 @@ See `SKILL.md` and the `references/` directory for the full doctrine.
 
 ## Requirements
 
-- [OpenCode](https://opencode.ai) (any recent version with skill support)
+- Any agent that reads the agent-skills format (`SKILL.md` + `references/`): OpenCode, Claude Code, and Codex CLI natively; Gemini CLI or any other agent via a one-line pointer in its global instructions file (see Install)
 - [Caido](https://caido.io) desktop app (0.57+; OOB features need 0.60+)
 - [caido-mcp-server](https://github.com/c0tton-fluff/caido-mcp-server) (installed automatically by the skill via Go)
 - Go 1.25+ toolchain
