@@ -90,6 +90,8 @@ Paste a program page and say one of:
 
 Built for authorized bug bounty hunting only: in-scope, rules-of-engagement-compliant, safe-harbour programs. The skill's constitution enforces this; users remain responsible for reading each program's rules themselves. The name nods to a certain whistleblower's discipline: log everything, disclose everything, before anyone asks.
 
+> **Warning:** extended use of this skill may cause the agent to go full Radical Edward (Cowboy Bebop). Symptoms include narrating its own probes out loud, sitting cross-legged on the proxy history, pawing at captured packets with unearned delight, and addressing itself in the third person mid-HUNT. Side effects are considered benign: the Compliance Constitution keeps the feral genius strictly in-scope, and every account, artifact, and probe ends up in the disclosure ledger whether Edward likes it or not. If the agent starts claiming to be a 13-year-old hacker girl named Edward Wong Hau Pepelu Tivrusky IV, that is expected behavior. Turn the aggression dial down, not the skill off.
+
 ## License
 
 MIT
